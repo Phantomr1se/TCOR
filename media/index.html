@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#c8102e">
+<style>html,body{background:#c8102e;color:#f4eadb}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="media.css">
+<title>Videos | The Church of Ridiculism</title>
+<meta name="description" content="Watch the videos of The Church of Ridiculism (TCOR).">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html"><span class="sym" aria-hidden="true">⎉</span><span>The Church of Ridiculism</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="../index.html">Home</a>
+    <a href="../TCOR.html">Member handbook</a>
+    <a href="index.html" aria-current="page">Videos</a>
+    <a href="../index.html#join">Join</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="intro">
+      <h1>Watch</h1>
+      <p>Six videos from The Church of Ridiculism. Pick one from the list to play it.</p>
+      <p style="margin-top:.75rem"><a href="../index.html">Back to the main site</a> or the <a href="../TCOR.html">member handbook</a>.</p>
+    </div>
+
+    <div class="stage">
+      <div>
+        <div class="player">
+          <video id="video" controls playsinline preload="metadata" poster="posters/killing-time.jpg" src="videos/killing-time.mp4">
+            Your browser can't play this video. <a href="videos/killing-time.mp4">Download it instead.</a>
+          </video>
+        </div>
+        <div class="now" aria-live="polite">
+          <h2 id="now-title">Killing Time</h2>
+          <p id="now-meta">0:46</p>
+        </div>
+      </div>
+
+      <ul class="playlist" id="playlist" aria-label="Videos"></ul>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <span><span class="sym" aria-hidden="true">⎉</span> The Church of Ridiculism (TCOR)</span>
+  <span><a href="../index.html">Back to the main site</a> · Glory to the dark dawn.</span>
+</footer>
+
+<script>
+const videos = [
+  { title: "Killing Time",                   file: "killing-time",                  len: "0:46" },
+  { title: "Dimension Wars",                 file: "dimension-wars",                len: "2:24" },
+  { title: "Aegleseeker: Over the Horizon",  file: "over-the-horizon",              len: "1:13" },
+  { title: "cœur 心",                         file: "coeur",                         len: "0:43" },
+  { title: "Vacant Rhaphsody",               file: "vacant-rhaphsody",              len: "2:12" },
+  { title: "My Life Would Suck Without You", file: "my-life-would-suck-without-you", len: "1:26" }
+];
+
+const player = document.getElementById("video");
+const list = document.getElementById("playlist");
+const nowTitle = document.getElementById("now-title");
+const nowMeta = document.getElementById("now-meta");
+let current = 0;
+
+function select(i, autoplay) {
+  current = i;
+  const v = videos[i];
+  player.poster = "posters/" + v.file + ".jpg";
+  player.src = "videos/" + v.file + ".mp4";
+  nowTitle.textContent = v.title;
+  nowMeta.textContent = v.len;
+  list.querySelectorAll(".track").forEach((b, n) => b.setAttribute("aria-current", n === i ? "true" : "false"));
+  history.replaceState(null, "", "#" + v.file);
+  if (autoplay) player.play().catch(() => {});
+}
+
+videos.forEach((v, i) => {
+  const li = document.createElement("li");
+  const b = document.createElement("button");
+  b.className = "track";
+  b.type = "button";
+  b.innerHTML = '<img alt="" loading="lazy" src="posters/' + v.file + '.jpg"><span class="name"></span><span class="len"></span>';
+  b.querySelector(".name").textContent = v.title;
+  b.querySelector(".len").textContent = v.len;
+  b.addEventListener("click", () => select(i, true));
+  li.appendChild(b);
+  list.appendChild(li);
+});
+
+// play the next video when one ends
+player.addEventListener("ended", () => { if (current < videos.length - 1) select(current + 1, true); });
+
+const fromHash = videos.findIndex(v => v.file === decodeURIComponent(location.hash.slice(1)));
+select(fromHash >= 0 ? fromHash : 0, false);
+</script>
+</body>
+</html>
